@@ -258,6 +258,12 @@ useHumanInTheLoop - add approval flows for agent actions
 useCopilotKit - access the CopilotKit instance directly
 useRenderTool - draw UI for a tool call you don't own, by name or with a "*" fallback (see Frontend tools)
 Troubleshooting
+Metro can't resolve modules: Clear the cache with npx react-native start --reset-cache.
+Streaming not working: Make sure polyfills are imported before any CopilotKit code in your entry point.
+No response from the runtime: Confirm the runtime server is running, http://localhost:8200/api/copilotkit/info returns the default agent, and the device can reach runtimeUrl. For physical devices, use your machine's LAN IP instead of localhost.
+Model auth errors: Confirm OPENAI_API_KEY is set in the terminal running npx tsx server.ts.
+Property 'ReadableStream' doesn't exist (or the same for TextEncoder, DOMException or Headers): the polyfills did not install. Before 1.70.0, the polyfills barrel was published empty. The build dropped all five polyfill imports out of it, so following the setup above installed nothing and the first runtime call failed. Upgrade to the latest version, or, if you are pinned, use the granular imports, which were never affected. This is the opposite of the conflict case below: here you have no polyfill at all, not a competing one.
+Existing polyfill conflicts: Use the granular imports instead of the barrel polyfills import.
 Import surfaces
 Copy Anchor Link
 
@@ -1315,3 +1321,44 @@ Good
 Bad
 Next Page
 Build with agents
+
+
+===== TAB: npm =====
+Copy Text
+npm install @copilotkit/react-native @copilotkit/runtime "zod@^3.25"
+npm install -D tsx typescript @types/node
+---
+Copy Text
+npx react-native run-ios
+
+===== TAB: pnpm =====
+Copy Text
+pnpm add @copilotkit/react-native @copilotkit/runtime "zod@^3.25"
+pnpm add -D tsx typescript @types/node
+---
+Copy Text
+npx react-native run-ios
+
+===== TAB: yarn =====
+Copy Text
+yarn add @copilotkit/react-native @copilotkit/runtime "zod@^3.25"
+yarn add -D tsx typescript @types/node
+---
+Copy Text
+npx react-native run-ios
+
+===== TAB: iOS =====
+Copy Text
+yarn add @copilotkit/react-native @copilotkit/runtime "zod@^3.25"
+yarn add -D tsx typescript @types/node
+---
+Copy Text
+npx react-native run-ios
+
+===== TAB: Android =====
+Copy Text
+yarn add @copilotkit/react-native @copilotkit/runtime "zod@^3.25"
+yarn add -D tsx typescript @types/node
+---
+Copy Text
+npx react-native run-android
