@@ -1,0 +1,21 @@
+{
+ "clip": "AGENTSPEC-rn-10-StateRendering",
+ "segments": [
+  {
+   "at": "doc",
+   "text": "Ok so this is the state rendering page for Agent Spec on React Native, and I'm reporting a problem on this page."
+  },
+  {
+   "at": "ide",
+   "text": "This is my project, I've implemented the exact code from the doc."
+  },
+  {
+   "at": "demo",
+   "text": "Moving on to the demo. I asked for a research report, the status and the counter should change while it runs, but the progress just stays idle."
+  },
+  {
+   "at": "+",
+   "text": "So this needs a fix, kindly check it."
+  }
+ ]
+}

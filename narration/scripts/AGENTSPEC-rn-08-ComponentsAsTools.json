@@ -1,0 +1,21 @@
+{
+ "clip": "AGENTSPEC-rn-08-ComponentsAsTools",
+ "segments": [
+  {
+   "at": "doc",
+   "text": "Ok so this is the components as tools page for Agent Spec on React Native, and I'm reporting a problem on this page."
+  },
+  {
+   "at": "ide",
+   "text": "This is my project, I've implemented the exact code from the doc."
+  },
+  {
+   "at": "demo",
+   "text": "Moving on to the demo. I asked for a bar chart of quarterly sales, it should render the chart in the chat, but uh, no chart shows up, just a plain text reply."
+  },
+  {
+   "at": "+",
+   "text": "That's the problem here, please have a look."
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "clip": "AGENTSPEC-rn-06-FrontendTools",
+ "segments": [
+  {
+   "at": "doc",
+   "text": "Ok so this is the frontend tools page for Agent Spec on React Native, and I'm reporting a problem on this page."
+  },
+  {
+   "at": "ide",
+   "text": "This is my project, I've implemented the exact code from the doc."
+  },
+  {
+   "at": "demo",
+   "text": "Moving on to the demo. I asked it to show only open tasks, the filter should change to open, but it stays on all and the agent just replies in text."
+  },
+  {
+   "at": "+",
+   "text": "So yeah, this is the issue, kindly fix it."
+  }
+ ]
+}

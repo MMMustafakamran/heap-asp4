@@ -1,0 +1,21 @@
+{
+ "clip": "AGENTSPEC-rn-14-AgentReadOnlyContext",
+ "segments": [
+  {
+   "at": "doc",
+   "text": "Ok so this is the agent read only context page for Agent Spec on React Native, and I'm reporting a problem on this page."
+  },
+  {
+   "at": "ide",
+   "text": "This is my project, I've implemented the exact code from the doc."
+  },
+  {
+   "at": "demo",
+   "text": "Moving on to the demo. I asked what my name is, the agent should know it from the context, but uh, it says it doesn't know."
+  },
+  {
+   "at": "+",
+   "text": "So umm, this one needs fixing, please look into it."
+  }
+ ]
+}

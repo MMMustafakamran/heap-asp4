@@ -1,0 +1,134 @@
+{
+ "root": "react-native/agent-spec",
+ "savedAt": "2026-12-01",
+ "pages": {
+  "/react-native/agent-spec/generative-ui": [
+   "/react-native/agent-spec/custom-look-and-feel/headless-ui",
+   "/react-native/agent-spec/generative-ui/state-rendering",
+   "/react-native/agent-spec/generative-ui/tool-based",
+   "/react-native/agent-spec/generative-ui/tool-rendering",
+   "/react-native/agent-spec/human-in-the-loop"
+  ],
+  "/react-native/agent-spec/frontend-tools": [
+   "/react-native/agent-spec/generative-ui/tool-based",
+   "/react-native/agent-spec/generative-ui/tool-rendering",
+   "/react-native/agent-spec/human-in-the-loop",
+   "/react-native/agent-spec/quickstart"
+  ],
+  "/react-native/agent-spec/webmcp": [
+   "/react-native/agent-spec/frontend-tools"
+  ],
+  "/react-native/agent-spec/build-with-agents": [],
+  "/react-native/agent-spec/multi-agent/subagents": [
+   "/react-native/agent-spec/shared-state",
+   "/react-native/agent-spec/shared-state/streaming"
+  ],
+  "/react-native/agent-spec": [
+   "/react-native/agent-spec/backend/copilot-runtime",
+   "/react-native/agent-spec/build-with-agents",
+   "/react-native/agent-spec/cli",
+   "/react-native/agent-spec/inspector"
+  ],
+  "/react-native/agent-spec/community-frameworks": [],
+  "/react-native/agent-spec/custom-look-and-feel/markdown": [
+   "/react-native/agent-spec/generative-ui/tool-rendering",
+   "/react-native/agent-spec/quickstart"
+  ],
+  "/react-native/agent-spec/telemetry": [],
+  "/react-native/agent-spec/multimodal-attachments": [],
+  "/react-native/agent-spec/prebuilt-components": [
+   "/react-native/agent-spec/custom-look-and-feel/headless-ui",
+   "/react-native/agent-spec/human-in-the-loop/useInterrupt",
+   "/react-native/agent-spec/multimodal-attachments",
+   "/react-native/agent-spec/quickstart"
+  ],
+  "/react-native/agent-spec/custom-look-and-feel/headless-ui": [
+   "/react-native/agent-spec/custom-look-and-feel/markdown",
+   "/react-native/agent-spec/generative-ui/tool-rendering",
+   "/react-native/agent-spec/human-in-the-loop/headless",
+   "/react-native/agent-spec/prebuilt-components",
+   "/react-native/agent-spec/programmatic-control",
+   "/react-native/agent-spec/quickstart"
+  ],
+  "/react-native/agent-spec/shared-state/rendering-in-app": [
+   "/react-native/agent-spec/shared-state",
+   "/react-native/agent-spec/shared-state/agent-readonly",
+   "/react-native/agent-spec/shared-state/streaming"
+  ],
+  "/react-native/agent-spec/generative-ui/tool-based": [
+   "/react-native/agent-spec/custom-look-and-feel/headless-ui",
+   "/react-native/agent-spec/generative-ui/tool-rendering",
+   "/react-native/agent-spec/human-in-the-loop"
+  ],
+  "/react-native/agent-spec/generative-ui/state-rendering": [
+   "/react-native/agent-spec/custom-look-and-feel/headless-ui",
+   "/react-native/agent-spec/shared-state",
+   "/react-native/agent-spec/shared-state/streaming"
+  ],
+  "/react-native/agent-spec/generative-ui/tool-rendering": [
+   "/react-native/agent-spec/custom-look-and-feel/headless-ui",
+   "/react-native/agent-spec/frontend-tools"
+  ],
+  "/react-native/agent-spec/shared-state": [
+   "/react-native/agent-spec/programmatic-control",
+   "/react-native/agent-spec/shared-state/agent-readonly",
+   "/react-native/agent-spec/shared-state/rendering-in-app",
+   "/react-native/agent-spec/shared-state/streaming"
+  ],
+  "/react-native/agent-spec/shared-state/streaming": [
+   "/react-native/agent-spec/shared-state"
+  ],
+  "/react-native/agent-spec/shared-state/agent-readonly": [
+   "/react-native/agent-spec/shared-state",
+   "/react-native/agent-spec/shared-state/streaming"
+  ],
+  "/react-native/agent-spec/human-in-the-loop/governed-actions": [
+   "/react-native/agent-spec/custom-look-and-feel/headless-ui",
+   "/react-native/agent-spec/frontend-tools",
+   "/react-native/agent-spec/human-in-the-loop",
+   "/react-native/agent-spec/human-in-the-loop/useInterrupt"
+  ],
+  "/react-native/agent-spec/human-in-the-loop/headless": [
+   "/react-native/agent-spec/human-in-the-loop",
+   "/react-native/agent-spec/human-in-the-loop/useInterrupt"
+  ],
+  "/react-native/agent-spec/human-in-the-loop/useInterrupt": [
+   "/react-native/agent-spec/human-in-the-loop"
+  ],
+  "/react-native/agent-spec/human-in-the-loop": [
+   "/react-native/agent-spec/custom-look-and-feel/headless-ui",
+   "/react-native/agent-spec/human-in-the-loop/headless",
+   "/react-native/agent-spec/human-in-the-loop/useInterrupt"
+  ],
+  "/react-native/agent-spec/langgraph": [
+   "/react-native/agent-spec/frontend-tools",
+   "/react-native/agent-spec/quickstart"
+  ],
+  "/react-native/agent-spec/wayflow": [
+   "/react-native/agent-spec/frontend-tools",
+   "/react-native/agent-spec/quickstart"
+  ],
+  "/react-native/agent-spec/vs-code-extension": [
+   "/react-native/agent-spec/troubleshooting/event-inspector"
+  ],
+  "/react-native/agent-spec/runtime-server-adapter": [
+   "/react-native/agent-spec/intelligence/quickstart"
+  ],
+  "/react-native/agent-spec/inspector": [
+   "/react-native/agent-spec/AG-UI-Streams",
+   "/react-native/agent-spec/agent-config",
+   "/react-native/agent-spec/agentic-protocols/ag-ui",
+   "/react-native/agent-spec/backend/copilot-runtime",
+   "/react-native/agent-spec/backend/runtime-endpoints",
+   "/react-native/agent-spec/frontend-tools",
+   "/react-native/agent-spec/intelligence/overview",
+   "/react-native/agent-spec/intelligence/quickstart",
+   "/react-native/agent-spec/learning",
+   "/react-native/agent-spec/quickstart",
+   "/react-native/agent-spec/shared-state",
+   "/react-native/agent-spec/shared-state/agent-readonly",
+   "/react-native/agent-spec/troubleshooting/debug-mode",
+   "/react-native/agent-spec/vs-code-extension"
+  ]
+ }
+}

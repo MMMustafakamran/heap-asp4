@@ -1,0 +1,13 @@
+// CHANGED: the page shows no Copilot Runtime of its own. This is the quickstart server.ts runtime with
+// its BuiltInAgent swapped for the page's own agent.py (backend/page_tool_rendering/agent.py, path /langgraph/path_to_my_agent, mounted at :8333/tool-rendering). Served by runtime/pages-server.ts at /api/tool-rendering/copilotkit (:8332).
+import { HttpAgent } from "@ag-ui/client";
+import { CopilotRuntime } from "@copilotkit/runtime/v2";
+
+const runtime = new CopilotRuntime({
+  agents: {
+    // CHANGED: "default" because the page's chat uses the default agent id
+    default: new HttpAgent({ url: "http://localhost:8333/tool-rendering/langgraph/path_to_my_agent" }),
+  },
+});
+
+export default runtime;
