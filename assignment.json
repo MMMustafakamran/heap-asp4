@@ -412,10 +412,8 @@
    "child": true,
    "docPath": "generative-ui/state-rendering",
    "reachable": "sidebar",
-   "status": "❌",
-   "findings": [
-    4
-   ],
+   "status": "N/A",
+   "findings": [],
    "block": null,
    "review": {
     "verdict": null,
@@ -425,30 +423,9 @@
    "added": "2026-12-01",
    "probed": false,
    "notes": [
-    "Issue: page says shared state is not available for Agent Spec; progress never updates."
+    "Note: page says shared state is not available for Agent Spec."
    ],
-   "links": [
-    {
-     "text": null,
-     "clip": "AGENTSPEC-rn-10-StateRendering",
-     "loom": null,
-     "narration": "narration/scripts/AGENTSPEC-rn-10-StateRendering.json"
-    }
-   ],
-   "finding": {
-    "level": 2,
-    "evidence": [
-     {
-      "text": "It has no shared-state sync, so the useAgent state patterns on this page are not available for Agent Spec.",
-      "caption": "Shared state not available on Agent Spec (FINDINGS.md #4)"
-     }
-    ],
-    "note": [
-     "page says status and counter change while the agent runs",
-     "asked for a research report",
-     "progress stays idle, 0 of ? complete"
-    ]
-   }
+   "links": []
   },
   {
    "id": "shared-state",
@@ -458,10 +435,8 @@
    "child": false,
    "docPath": "shared-state",
    "reachable": "sidebar",
-   "status": "❌",
-   "findings": [
-    4
-   ],
+   "status": "N/A",
+   "findings": [],
    "block": null,
    "review": {
     "verdict": null,
@@ -471,30 +446,9 @@
    "added": "2026-12-01",
    "probed": false,
    "notes": [
-    "Issue: page says shared state is not available for Agent Spec; state never syncs."
+    "Note: page says shared state is not available for Agent Spec."
    ],
-   "links": [
-    {
-     "text": null,
-     "clip": "AGENTSPEC-rn-11-SharedState",
-     "loom": null,
-     "narration": "narration/scripts/AGENTSPEC-rn-11-SharedState.json"
-    }
-   ],
-   "finding": {
-    "level": 2,
-    "evidence": [
-     {
-      "text": "It has no shared-state sync, so the useAgent state patterns on this page are not available for Agent Spec.",
-      "caption": "Shared state not available on Agent Spec (FINDINGS.md #4)"
-     }
-    ],
-    "note": [
-     "page says agent and app share one state",
-     "asked the agent to remember something",
-     "notes card never changes"
-    ]
-   }
+   "links": []
   },
   {
    "id": "shared-state-rendering",
@@ -549,10 +503,8 @@
    "child": true,
    "docPath": "shared-state/streaming",
    "reachable": "sidebar",
-   "status": "❌",
-   "findings": [
-    4
-   ],
+   "status": "N/A",
+   "findings": [],
    "block": null,
    "review": {
     "verdict": null,
@@ -562,30 +514,9 @@
    "added": "2026-12-01",
    "probed": false,
    "notes": [
-    "Issue: page says state streaming is not available for Agent Spec; the document never streams in."
+    "Note: page says \"Not available for agent-spec yet\"."
    ],
-   "links": [
-    {
-     "text": null,
-     "clip": "AGENTSPEC-rn-13-StateStreaming",
-     "loom": null,
-     "narration": "narration/scripts/AGENTSPEC-rn-13-StateStreaming.json"
-    }
-   ],
-   "finding": {
-    "level": 2,
-    "evidence": [
-     {
-      "text": "Not available for agent-spec yet",
-      "caption": "No Agent Spec state streaming (FINDINGS.md #4)"
-     }
-    ],
-    "note": [
-     "page says the document text grows while the agent writes",
-     "asked for a short poem",
-     "document view stays empty"
-    ]
-   }
+   "links": []
   },
   {
    "id": "agent-readonly",

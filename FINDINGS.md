@@ -29,7 +29,7 @@ Stack: @copilotkit/react-native 1.89.0, @copilotkit/runtime 1.89.0, react-native
 
 **Dev blockers**
 
-**#4 Shared state is not available for Agent Spec, but the pages still teach it.**
+**#4 Render agent state in your app: the agent does not act on the state the app writes.** State Rendering, Shared State and State Streaming are N/A: those pages say shared state is not available for Agent Spec (not tested, no clip).
 - **Doc:** "It has no shared-state sync, so the useAgent state patterns on this page are not available for Agent Spec." (State Rendering, Shared State); "Not available for agent-spec yet" (State Streaming). Render agent state in your app has no such note: "the agent reads it on its next turn".
 - **Result (expected):** the UI renders, but agent state never updates (progress stays "Idle", notes card and document stay empty), and the agent does not act on state the app writes. State Rendering also needs a `researcher` agent the page never shows.
 
