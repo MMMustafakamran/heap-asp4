@@ -42,7 +42,7 @@ byte-identical to the original `narrate.py` with the wav (both via `voice.json` 
   occurrence, `label#n` = nth (1-based).
 - **Timeline** `{clip, marks:[{t, label}]}` (v1) or v2 (`schema:2`, plus `checkpoints`,
   `keyframes`, `durationS`). Only `marks` and `durationS` are read.
-- **Clip** `.webm` as recorded.
+- **Clip** `.webm` as recorded, or `.mp4` (H.264). CI writes every clip as mp4 (`ci_post --shrink`; ❌/⚠️ at crf 20); `mix` then copies an H.264 clip's video unchanged into the narrated mp4, so CI drops the raw ❌/⚠️ clip and a re-mix takes `narration/<clip>.narrated.mp4` as the clip (its old voice is not used).
 
 A line's slot runs from its mark to the next mark (the last one to the clip end). The voice starts
 0.6 s after the mark.
@@ -59,6 +59,7 @@ python $N rewrite script.json clip.timeline.json --fit clip.fit.json [--out S] [
 python $N all     script.json clip.webm clip.timeline.json out.mp4 [--model sonnet] [--no-rewrite] [--in-place] [--strict]
 python $N import-cache narration/scripts/*.json --from OLD_CACHE_DIR   (one-off; legacy cache already imported)
 python $N tag-pages <repo-root>
+python $N lint <repo-root>... [--max-scripts 3]
 python $N voice-id [--write narration/voice.json]
 ```
 
@@ -75,6 +76,9 @@ All take `--audio-dir D` (except `rewrite`).
   `<repo-root>/assignment.json` whose `links[].clip` or `links[].narration` matches the script's clip
   and writes `"page": <page id>`, so scripts can be looked up by page id. `tts`, `rewrite` and `all`
   take `--page <id>` to set it; an existing `"page"` is kept.
+- **lint**: soft repetition check (VOICE §5): warns on stderr when one normalized sentence (lowercased,
+  punctuation and umm/uh dropped, 3+ words) appears in more than `--max-scripts` (3) of the repo's
+  `narration/scripts/*.json`. Takes repo roots, script dirs or script files. Always exits 0.
 - **tts**: generates only lines missing from the cache (Fish returns wav; it is encoded to
   `<key>.mp3` and the wav is dropped). Retries on 429/5xx.
 - **mix**: same output as the old `voice/narrate.py`: lines at mark + 0.6 s, voice loudnorm

@@ -14,7 +14,7 @@ Background heuristics: `qa-kit/checks/haiku-review-notes.md`.
 ## REVIEW §1. Where this sits
 CI (no LLM): hold pages whose doc changed and resolve today's package versions (DRIFT) → record the other pages → re-attach saved narration to expected-failure clips at the new
 marks (fit check flags lines that no longer fit) → `qa-kit/checks` → upload the run artifact.
-Locally: Claude Code downloads the artifact and splits the clips 5 per Haiku agent (this brief)
+Locally: Claude Code downloads the run (`qa-kit/tools/fetch_run.py`) and splits the clips 5 per Haiku agent (this brief)
 → Claude Code applies the verdicts (owner reviews afterwards) → clips go to `3-output/<date>/deliver/` → Loom links → HTML report.
 
 ## REVIEW §2. Inputs per clip
@@ -38,7 +38,7 @@ Segments in order, each starting at a mark:
 | doc | `doc`, `doc2` | The docs page under test, wheel-scrolled, right framework selected in the sidebar. Opening line says the problem is being reported |
 | evidence | `evidence` (one per snippet, inside the doc segment) | ❌/⚠️ full clips only. After the opening line, the faulty doc text drag-selected (normal blue selection) and held, before the IDE segment. Level-2 clips have none |
 | ide | `ide`, `added` | VS Code with the doc's code (maybe `package.json` / versions). Each block of code the tester added (`ADDED:` tag, or `addedText`) is drag-selected and held under its own `added` mark |
-| demo | `demo`, `action`, `click`, `error` | The app on localhost; the feature used, the result visible. Long agent waits are normal |
+| demo | `demo`, `action`, `click`, `sent`, `waiting`, `result`, `error` | The app on localhost; the feature used, the result visible. Long agent waits are normal |
 | notepad | `notepad` | ❌/⚠️ full clips only. Notepad with the three-part note (doc says / happened / why it broke), casual text |
 | outro | `notepad-closed`, `end` | Notepad closed, end of clip |
 | terminal | `terminal`, `console` | Optional log window; red log text is normal |
@@ -53,7 +53,7 @@ the clip hides that a harness addition was needed (no note, no narration, and th
 
 **(b) The terminal window at the end of failure clips is intentional.** A failed take ends with a
 Windows Terminal window titled `Windows PowerShell`, large, over a dimmed backdrop: a real PowerShell session (pwsh on Linux CI with a Windows-style `PS C:\...>`
-prompt; bash fallback) where `ls logs`, `Get-Content <log> -Tail 25` and `Select-String -Path <log> -Pattern ...`
+prompt; bash fallback) where `ls logs`, `Get-Content <log> -Tail 15` and `Select-String error <log> | select -Last 5`
 (bash: `ls logs/`, `tail`, `grep`) are pasted in and their real output shown. It shows the viewer the real terminal error.
 **Never flag it**: not as an overlay, not as a glitch, not as "a harness failure on screen". Its
 red text is not an overlay. Do read it, and read `logs/<page-id>.error.log`: its **Recorder verdict** section (not on camera) is the recorder's summary of the error.

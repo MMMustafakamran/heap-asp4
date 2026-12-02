@@ -26,6 +26,16 @@ JOBS = max(2, os.cpu_count() or 2)
 # Shards run the clip checks next to the recording (--checks-only) and upload them here; the
 # report job reuses them instead of decoding every clip again.
 SHARD_CHECKS = "_shard-checks"
+# Storage: every clip is re-encoded from Playwright's VP8 webm to H.264 mp4 in the shard (--shrink).
+# Working clips: crf 28 (about 4x smaller, code text stays sharp; tested 2026-12-01). ❌/⚠️ clips: crf 20
+# (about 60% smaller, tested 2026-12-03), since they are the narrated, uploaded ones and a re-mix starts
+# from them. The narration mix copies that H.264 video unchanged into <clip>.narrated.mp4, so the report
+# job then drops the raw ❌/⚠️ clip (drop_narrated_raw): the narrated mp4 is the raw video plus the voice,
+# and a local re-mix takes it as the clip. CLIP_CODEC=webm turns all of this off.
+SHRINK_X264 = ["-c:v", "libx264", "-preset", "faster", "-tune", "stillimage", "-crf", "28",
+               "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+NARRATED_X264 = ["-c:v", "libx264", "-preset", "faster", "-tune", "stillimage", "-crf", "20",
+                 "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
 
 
 def load_pages(root):
@@ -82,6 +92,8 @@ def narrate(root, videos, out, pages, py):
     def one(job):
         s, clip, row = job
         webm, tl = videos / f"{clip}.webm", videos / f"{clip}.timeline.json"
+        if not webm.exists():  # the recorder's H.264 option writes <clip>.mp4
+            webm = videos / f"{clip}.mp4"
         if not webm.exists() or not tl.exists():
             row["result"] = "not recorded" if not webm.exists() else "no timeline"
             return
@@ -108,6 +120,8 @@ def narrate(root, videos, out, pages, py):
                           "--audio-dir", str(narr / "audio")], env)
         (nout / f"{clip}.mix.txt").write_text(so + se, encoding="utf-8")
         row["result"] = "narrated" if rc == 0 and mp4.exists() else f"mix failed: {tail(se, 2)}"
+        if row["result"] == "narrated":
+            row["_raw"], row["_narrated"] = webm, mp4
 
     # One ffmpeg mix per clip, several at once (each is mostly single-threaded encode work).
     with ThreadPoolExecutor(max_workers=JOBS) as ex:
@@ -115,9 +129,71 @@ def narrate(root, videos, out, pages, py):
     return rows, None
 
 
+def probe_dur(p):
+    rc, so, _ = run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)])
+    try:
+        return float(so.strip())
+    except ValueError:
+        return None
+
+
+def shrink(videos, pages):
+    """<clip>.webm -> <clip>.mp4 (H.264) for every clip: SHRINK_X264 for working pages, NARRATED_X264
+    for ❌/⚠️ pages. The webm is removed only once the mp4's duration matches. One line per clip."""
+    if os.environ.get("CLIP_CODEC", "").lower() == "webm":
+        return ["skipped: CLIP_CODEC=webm"]
+    todo = sorted(videos.glob("*.webm"))
+
+    def one(w):
+        mp4 = w.with_suffix(".mp4")
+        enc = NARRATED_X264 if pages.get(w.stem, {}).get("status") in NARRATE_STATUSES else SHRINK_X264
+        rc, _, se = run(["ffmpeg", "-v", "error", "-y", "-i", str(w), *enc, "-an", str(mp4)])
+        a, b = probe_dur(w), (probe_dur(mp4) if mp4.exists() else None)
+        if rc != 0 or b is None or (a and abs(a - b) > 1.0):
+            mp4.unlink(missing_ok=True)
+            return f"{w.name}: kept webm (encode failed: {tail(se, 1)})"
+        sizes = (w.stat().st_size, mp4.stat().st_size)
+        w.unlink()
+        return f"{w.name}: {sizes[0] / 1e6:.1f} MB -> {mp4.name} {sizes[1] / 1e6:.1f} MB"
+
+    # Each encode is threaded but the VP8 decode is one thread: several at once keeps the cores busy.
+    with ThreadPoolExecutor(max_workers=max(1, JOBS // 2)) as ex:
+        return list(ex.map(one, todo))
+
+
+def video_codec(p):
+    rc, so, _ = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name",
+                     "-of", "csv=p=0", str(p)])
+    return so.strip() if rc == 0 else ""
+
+
+def drop_narrated_raw(rows):
+    """Remove a ❌/⚠️ raw clip once its narrated mp4 holds the same video: the raw is H.264 (so the mix
+    copied it, no second encode), the narrated mp4 has an H.264 video and an audio stream, and the
+    durations match. Otherwise the raw stays. Runs after the checks, which read the raw clip."""
+    for r in rows:
+        raw, nar = r.pop("_raw", None), r.pop("_narrated", None)
+        if not raw or not nar or raw.suffix != ".mp4" or not raw.exists():
+            continue
+        a, b = probe_dur(raw), probe_dur(nar)
+        rc, so, _ = run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(nar)])
+        if video_codec(raw) == "h264" and video_codec(nar) == "h264" and "audio" in so \
+                and a and b and abs(a - b) <= 1.0:
+            raw.unlink()
+            r["raw"] = "in narrated mp4"
+
+
+def clip_files(videos):
+    """One recording per clip: the webm, else the shrunk mp4."""
+    found = {Path(c).stem: c for c in glob.glob(str(videos / "*.webm"))}
+    for c in glob.glob(str(videos / "*.mp4")):
+        found.setdefault(Path(c).stem, c)
+    return [found[k] for k in sorted(found)]
+
+
 def checks(root, videos, out, pages, py, reuse=()):
     batch = root / ".qa" / "checks" / "batch.py"
-    clips = sorted(glob.glob(str(videos / "*.webm")))
+    clips = clip_files(videos)
     if not batch.exists():
         return "_skipped: no `.qa/checks/batch.py`_\n"
     if not clips:
@@ -171,6 +247,8 @@ def main():
     ap.add_argument("--title", default=os.environ.get("GITHUB_REPOSITORY", "QA run"))
     ap.add_argument("--checks-only", action="store_true",
                     help="CI shard: run the clip checks only, into <videos>/_shard-checks (no narration, no summary)")
+    ap.add_argument("--shrink", action="store_true",
+                    help="with --checks-only: then re-encode the non-narrated clips to H.264 mp4 (SHRINK_X264)")
     a = ap.parse_args()
     root, out = a.root.resolve(), a.out.resolve()
     videos = a.videos if a.videos.is_absolute() else (root / a.videos)
@@ -181,10 +259,13 @@ def main():
     if a.checks_only:
         sc = videos / SHARD_CHECKS
         print(checks(root, videos, sc, pages, py))
+        if a.shrink:
+            print("\n".join(shrink(videos, pages)))
         return 0
     reuse = sorted(p for p in videos.glob(f"{SHARD_CHECKS}/checks") if p.is_dir())
     rows, skipped = narrate(root, videos, out, pages, py)
     chk = checks(root, videos, out, pages, py, reuse)
+    drop_narrated_raw(rows)
 
     md = [f"# {a.title} daily run\n"]
     md.append("## Recording\n\n" + record_md(videos))
