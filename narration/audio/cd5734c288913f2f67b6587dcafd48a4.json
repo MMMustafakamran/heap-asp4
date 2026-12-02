@@ -1,0 +1,9 @@
+{
+ "text": "Moving on to the demo. I attached a photo and asked what's in it, it should answer about the image, but umm, the agent replies like there's no image at all.",
+ "model": "s2.1-pro-free",
+ "refSha256": "2c9d0ecf4608feacc07c88e869cd4dec601481306a939b7be92fc1bff521a727",
+ "duration": 11.331,
+ "file": "cd5734c288913f2f67b6587dcafd48a4.mp3",
+ "clip": "AGENTSPEC-rn-05-MultimodalAttachments",
+ "at": "demo"
+}
