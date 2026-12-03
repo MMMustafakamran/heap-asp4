@@ -1,21 +1,22 @@
 {
  "clip": "AGENTSPEC-rn-18-GovernedActionApprovalUi",
+ "page": "governed-actions",
  "segments": [
   {
    "at": "doc",
-   "text": "Ok so this is the governed action approval UI page for Agent Spec on React Native, and I'm reporting a problem on this page."
+   "text": "Alright, governed action approval UI page, Agent Spec on React Native, and I'm reporting a problem."
   },
   {
-   "at": "ide",
-   "text": "This is my project, I've implemented the exact code from the doc."
-  },
-  {
-   "at": "demo",
-   "text": "Moving on to the demo. I asked it to send an email, an approval card should show up first, but umm, no card shows up at all."
+   "at": "evidence",
+   "text": "The backend part here is, uh, only for a LangGraph Python agent."
   },
   {
    "at": "+",
-   "text": "So yeah, kindly check this and fix it."
+   "text": "There's no Agent Spec agent for the approval at all, so a reader has nothing to run it with."
+  },
+  {
+   "at": "+",
+   "text": "Anyway, worth a look."
   }
  ]
 }

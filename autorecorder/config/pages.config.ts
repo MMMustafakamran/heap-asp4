@@ -275,6 +275,7 @@ export const PAGES = definePages([
   },
   {
     id: 'use-interrupt',
+    shape: 'doc', // AUTORECORDER §2b shape A: doc + evidence only
     name: "Pausing the Agent for Input",
     videoName: 'PausingTheAgentForInput',
     docPath: 'human-in-the-loop/useInterrupt',
@@ -306,6 +307,7 @@ export const PAGES = definePages([
   },
   {
     id: 'governed-actions',
+    shape: 'doc', // AUTORECORDER §2b shape A: doc + evidence only
     name: "Governed Action Approval UI",
     videoName: 'GovernedActionApprovalUi',
     docPath: 'human-in-the-loop/governed-actions',

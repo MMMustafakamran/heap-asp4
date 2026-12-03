@@ -1,25 +1,22 @@
 {
  "clip": "AGENTSPEC-rn-16-PausingTheAgentForInput",
+ "page": "use-interrupt",
  "segments": [
   {
    "at": "doc",
-   "text": "Ok so this is the pausing the agent for input page for Agent Spec on React Native, and I'm reporting a problem on this page."
+   "text": "Ok, this is the pausing the agent for input page, Agent Spec on React Native, and there's an issue here."
   },
   {
-   "at": "ide",
-   "text": "This is my project, I've implemented the exact code from the doc."
-  },
-  {
-   "at": "added",
-   "text": "This part wasn't on the page, the meeting chat file, so I added it myself."
-  },
-  {
-   "at": "demo",
-   "text": "Moving on to the demo. I asked it to book a call, the run should pause and show the approval panel, but no panel ever shows, the agent just replies."
+   "at": "evidence",
+   "text": "So App dot tsx imports a meeting chat screen, but, umm, that file is never shown anywhere on the page."
   },
   {
    "at": "+",
-   "text": "Alright, that's the issue, kindly sort it out."
+   "text": "That's the whole screen missing, and there's no Agent Spec agent that pauses either, so it can't work as written."
+  },
+  {
+   "at": "+",
+   "text": "So yeah, that needs a fix."
   }
  ]
 }
