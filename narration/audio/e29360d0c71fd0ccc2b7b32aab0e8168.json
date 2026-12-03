@@ -1,0 +1,9 @@
+{
+ "text": "That's the whole screen missing, and there's no Agent Spec agent that pauses either, so it can't work as written.",
+ "model": "s2.1-pro-free",
+ "refSha256": "2c9d0ecf4608feacc07c88e869cd4dec601481306a939b7be92fc1bff521a727",
+ "duration": 7.755,
+ "file": "e29360d0c71fd0ccc2b7b32aab0e8168.mp3",
+ "clip": "AGENTSPEC-rn-16-PausingTheAgentForInput",
+ "at": "+"
+}
