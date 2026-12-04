@@ -113,6 +113,81 @@ export function tapPointClearOfLogBox(nodes: UiNode[], btn: UiNode): { at: [numb
   return strips.length ? { at: strips[0], box } : null;
 }
 
+/**
+ * HARNESS (recorder): the dev build's "Fast Refresh disconnected. Reload app to reconnect. [Dismiss ×]" banner. Run
+ * 47365886912 (2026-12-04, Multimodal): Metro dropped while the system picker was open and the banner came back over
+ * the top of the chat, half-hiding the agent's reply. It is the debug build's own Metro notice (RN DevLoadingView),
+ * not the page's code, so its own Dismiss button is tapped. The LogBox warning toast is left alone. The banner is a
+ * PopupWindow: when uiautomator's dump doesn't include it, its window frame comes from `dumpsys window` and the tap
+ * goes to the Dismiss button's spot on its right side. Returns true when a tap was made.
+ */
+const FAST_REFRESH = /^Fast Refresh disconnected/i;
+function fastRefreshPopup(): [number, number, number, number] | null {
+  let out = '';
+  try { out = sh('dumpsys window windows'); } catch { return null; }
+  const blocks = out.split(/\n(?=\s*Window #\d+)/);
+  for (const b of blocks) {
+    if (!/PopupWindow/.test(b.split('\n')[0] ?? '') || !/com\.mycopilotapp/.test(b)) continue;
+    if (/mHasSurface=false|isOnScreen=false|mViewVisibility=0x8/.test(b)) continue;
+    const m = b.match(/\bframe=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]/i);
+    if (m) return [+m[1], +m[2], +m[3], +m[4]];
+  }
+  return null;
+}
+export function fastRefreshDismissNode(nodes: UiNode[]): UiNode | undefined {
+  const banner = nodes.find((n) => FAST_REFRESH.test((n.text || n.desc).trim()));
+  if (!banner) return undefined;
+  const [, by1, , by2] = banner.bounds;
+  // The Dismiss button sits beside the message on the same row (or a parent of the message spans both).
+  return nodes.find((n) => /^Dismiss\b/i.test((n.text || n.desc).trim()) && n.bounds[2] > n.bounds[0]
+    && n.bounds[3] >= by1 - 30 && n.bounds[1] <= by2 + 30);
+}
+async function dismissFastRefreshBanner(page: Page, when: string): Promise<boolean> {
+  const nodes = dump().nodes;
+  const { w, h } = deviceSize(nodes);
+  const btn = fastRefreshDismissNode(nodes);
+  if (btn) {
+    await tapNode(page, btn, 'Dismiss (Fast Refresh banner)', w, h);
+    logAction('check', `Fast Refresh banner ${when}`, 'dismissed', { button: btn.bounds });
+    await sleep(1200);
+    return true;
+  }
+  if (nodes.some((n) => FAST_REFRESH.test((n.text || n.desc).trim()))) {
+    logAction('check', `Fast Refresh banner ${when}`, 'error', { error: 'banner text without a Dismiss node' });
+    return false;
+  }
+  const f = fastRefreshPopup();
+  // Only a banner-shaped popup at the top of the screen (the picker and other popups are left alone).
+  if (!f || f[1] > h * 0.25 || f[3] - f[1] <= 0 || f[3] - f[1] > h * 0.2 || f[2] - f[0] < w * 0.8) return false;
+  const at: [number, number] = [Math.round(f[0] + (f[2] - f[0]) * 0.835), Math.round((f[1] + f[3]) / 2)];
+  await tapNode(page, { cls: '', text: 'Dismiss', desc: '', bounds: f } as UiNode, 'Dismiss (Fast Refresh banner)', w, h, at);
+  logAction('check', `Fast Refresh banner ${when}`, 'dismissed', { popup: f, at });
+  await sleep(1200);
+  return true;
+}
+/**
+ * HARNESS (recorder): after the banner is gone, make sure the agent's reply is on screen in full: when a new text
+ * node is cut off at the top edge or runs below the composer, the chat is scrolled (up to twice) to show it.
+ */
+async function revealReply(baseline: string[], prompt: string | undefined): Promise<void> {
+  for (let k = 0; k < 2; k++) {
+    const nodes = dump().nodes;
+    const { w, h } = deviceSize(nodes);
+    const input = nodes.find((n) => n.cls.endsWith('EditText'));
+    const bottom = input ? input.bounds[1] : h;
+    const fresh = nodes.filter((n) => !n.cls.endsWith('EditText') && n.bounds[2] > n.bounds[0]
+      && !!n.text && !DEV_OVERLAY.test(n.text.trim()) && !baseline.includes(n.text) && n.text !== prompt);
+    const above = fresh.find((n) => n.bounds[1] <= 0); // uiautomator clips bounds to the screen: top 0 = cut off above
+    const below = !above && fresh.find((n) => n.bounds[3] > bottom + 2);
+    if (!above && !below) { if (k) logAction('check', 'reply on screen after scroll', 'ok'); return; }
+    const x = Math.round(w / 2);
+    const [y1, y2] = above ? [Math.round(h * 0.3), Math.round(h * 0.6)] : [Math.round(h * 0.6), Math.round(h * 0.3)];
+    sh(`input swipe ${x} ${y1} ${x} ${y2} 600`);
+    logAction('swipe', `reveal reply (${above ? 'clipped at the top' : 'below the composer'})`, 'ok', { node: ((above || below) as UiNode).bounds });
+    await sleep(1500);
+  }
+}
+
 /** First node whose text/desc equals the label, else the first one containing it (case-insensitive). */
 function findText(nodes: UiNode[], label: string): UiNode | undefined {
   const l = label.trim().toLowerCase();
@@ -175,7 +250,8 @@ async function attachFile(page: Page, a: NonNullable<ThenStep['attach']>, ctx: A
     let nodes = dump().nodes, ok = attachmentShown(nodes, a.pick);
     while (!ok && Date.now() < until) { await sleep(2000); nodes = dump().nodes; ok = attachmentShown(nodes, a.pick); }
     logAction('screen', `after pick ${i + 1}`, ok ? 'ok' : 'error', { attachment: ok, nodes: bottomNodes(nodes) });
-    if (ok) return;
+    // HARNESS (recorder): back from the picker, the dev build's Fast Refresh banner may sit over the chat; tap its own Dismiss.
+    if (ok) { await dismissFastRefreshBanner(page, 'after the pick'); return; }
   }
   ctx.warn(`No attachment chip after ${tries} pick(s) (harness trouble, see the "after pick" screen log)`);
 }
@@ -403,6 +479,9 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
       }
     }
     // VOICE §4: the reply is judged here (the screen settled or the timeout ran out): the `result` line.
+    // HARNESS (recorder): the Fast Refresh banner can come back while the reply streams; dismiss it and make sure
+    // the reply is fully on screen before it is judged (dismissFastRefreshBanner, revealReply).
+    if (sentAt) { await dismissFastRefreshBanner(page, 'before the result'); await revealReply(afterSend, cfg.prompt); }
     if (sentMarkAt) { await voiceGate('result'); mark('result'); }
 
     // Optional follow-up steps (tools/probe-prompts.json `then`), each tap a glide-click on the mirror.
@@ -412,6 +491,7 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
     if (cfg.then?.length && !repliedYet) logAction('check', 'no reply after the prompt', 'skip then-steps');
     else for (const step of cfg.then ?? []) await runStep(page, step, ctx, config.id);
 
+    if (sentAt && await dismissFastRefreshBanner(page, 'before the final check')) await revealReply(afterSend, cfg.prompt);
     const finalNodes = dump().nodes;
     const finalTexts = texts(finalNodes);
     const alive = appAlive();
