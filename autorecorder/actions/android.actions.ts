@@ -41,7 +41,9 @@ const SEND_LABEL: Record<string, string> = {
 /** Steps after the reply settles: tap a node by its text, wait N seconds, or wait until a text shows up. */
 type ThenStep = { tap?: string; wait?: number; waitfor?: string; timeout?: number; /** device px: x1,y1,x2,y2 */ swipe?: [number, number, number, number];
   /** HARNESS: press Back only while the soft keyboard is up (it covered the swipe area) */ hideKeyboard?: boolean;
-  /** HARNESS: swipe the sheet up (up to N times) until a text field shows; CI's emulator is slower and smaller than the local one */ revealInput?: number };
+  /** HARNESS: swipe the sheet up (up to N times) until a text field shows; CI's emulator is slower and smaller than the local one */ revealInput?: number;
+  /** HARNESS: tap `open`, pick `pick` in the system picker, wait up to `settle` s for the chip; no chip -> reopen the page and pick again (`retries`) */
+  attach?: { open: string; pick: string; retries?: number; settle?: number } };
 type PromptCfg = { prompt?: string; tap?: string; settle?: number; timeout?: number; noInput?: boolean; then?: ThenStep[];
   /** steps before typing (e.g. open a modal) */ before?: ThenStep[]; /** which text field is the chat composer */ input?: 'first' | 'last';
   /** HARNESS: hide the soft keyboard before tapping Send (the doc's composer sits under the keyboard; a person closes it first) */ hideKeyboardBeforeSend?: boolean };
@@ -58,6 +60,25 @@ export function replyTexts(nodes: UiNode[]): string[] {
   return texts(nodes.filter((n) => !n.cls.endsWith('EditText'))).filter((t) => !DEV_OVERLAY.test(t.trim()));
 }
 
+/** HARNESS (recorder): an attachment chip in the composer row: "Uploading...", a file name, or an image just above the text field. */
+function attachmentShown(nodes: UiNode[], pick: string): boolean {
+  const input = nodes.find((n) => n.cls.endsWith('EditText'));
+  if (!input) return false;
+  const top = input.bounds[1], band = Math.max(80, Math.round(deviceSize(nodes).h * 0.15));
+  return nodes.some((n) => {
+    const above = n.bounds[3] <= top + 4 && n.bounds[3] >= top - band && n.bounds[2] > n.bounds[0];
+    if (!above) return false;
+    const t = (n.text || n.desc).trim();
+    return /image/i.test(n.cls) || t === 'Uploading...' || (!!t && t.toLowerCase() === pick.toLowerCase());
+  });
+}
+/** Compact dump of the lower part of the screen (class, bounds, text), for the take's log. */
+function bottomNodes(nodes: UiNode[]): string[] {
+  const h = deviceSize(nodes).h;
+  return nodes.filter((n) => n.bounds[1] >= h * 0.6 && n.bounds[2] > n.bounds[0])
+    .map((n) => `${n.cls.split('.').pop()}[${n.bounds.join(',')}]${n.text || n.desc ? ` "${(n.text || n.desc).slice(0, 40)}"` : ''}`).slice(0, 30);
+}
+
 /** First node whose text/desc equals the label, else the first one containing it (case-insensitive). */
 function findText(nodes: UiNode[], label: string): UiNode | undefined {
   const l = label.trim().toLowerCase();
@@ -72,7 +93,8 @@ async function waitForText(label: string, timeoutS: number): Promise<UiNode | un
   }
 }
 /** One before/then step: wait for a text, tap a node by its text (glide-click on the mirror), or wait. */
-async function runStep(page: Page, step: ThenStep, ctx: ActionContext): Promise<void> {
+async function runStep(page: Page, step: ThenStep, ctx: ActionContext, pageId = ''): Promise<void> {
+  if (step.attach) await attachFile(page, step.attach, ctx, pageId);
   if (step.waitfor) {
     const n = await waitForText(step.waitfor, step.timeout ?? 60);
     logAction('waitfor', step.waitfor, n ? 'ok' : 'timeout');
@@ -95,6 +117,35 @@ async function runStep(page: Page, step: ThenStep, ctx: ActionContext): Promise<
   }
   if (step.wait) await sleep(step.wait * 1000);
 }
+/**
+ * HARNESS (recorder): the Attach -> system picker -> chip round trip. Run 47351624680 (2026-12-04): the photo was
+ * picked, but no chip showed (or the dev LogBox toast covered it), and the Send taps that followed never cleared
+ * the composer. While the picker was open the debug app logged "Cannot connect to Metro" and came back under a
+ * "Fast Refresh disconnected" banner: dev-build trouble, not the page. So the chip is checked before going on;
+ * without one the page is reopened (fresh app, Metro reconnects) and the pick is done once more. The lower screen
+ * is logged after every pick so the next run shows what was there.
+ */
+async function attachFile(page: Page, a: NonNullable<ThenStep['attach']>, ctx: ActionContext, pageId: string): Promise<void> {
+  const tries = 1 + (a.retries ?? 1);
+  for (let i = 0; i < tries; i++) {
+    if (i) {
+      logAction('check', 'no attachment chip after the pick', `reopen page, pick again (${i}/${tries - 1})`);
+      if (pageId) { sh('input keyevent 3'); await sleep(1000); openDeepLink(pageId); }
+      if (!(await waitForText(a.open, 90))) { ctx.warn(`No "${a.open}" after reopening the page`); return; }
+      await sleep(3000);
+    }
+    await runStep(page, { tap: a.open }, ctx);
+    if (!(await waitForText(a.pick, 20))) { ctx.warn(`"${a.pick}" never showed in the picker`); continue; }
+    await runStep(page, { tap: a.pick }, ctx);
+    const until = Date.now() + (a.settle ?? 20) * 1000;
+    let nodes = dump().nodes, ok = attachmentShown(nodes, a.pick);
+    while (!ok && Date.now() < until) { await sleep(2000); nodes = dump().nodes; ok = attachmentShown(nodes, a.pick); }
+    logAction('screen', `after pick ${i + 1}`, ok ? 'ok' : 'error', { attachment: ok, nodes: bottomNodes(nodes) });
+    if (ok) return;
+  }
+  ctx.warn(`No attachment chip after ${tries} pick(s) (harness trouble, see the "after pick" screen log)`);
+}
+
 /** Swipe coords: values <= 1 are fractions of the device screen (CI's emulator is 320x640, the local one 1080x2400). */
 function toDevicePx(v: [number, number, number, number]): [number, number, number, number] {
   if (v.some((x) => x > 1)) return v;
@@ -210,7 +261,7 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
     prepared = null;
 
     // Optional steps before the prompt (tools/probe-prompts.json `before`), e.g. open a bottom sheet.
-    for (const step of cfg.before ?? []) await runStep(page, step, ctx);
+    for (const step of cfg.before ?? []) await runStep(page, step, ctx, config.id);
     if (cfg.before?.length) logAction('screen', 'after before-steps', 'ok', { texts: texts(dump().nodes).slice(0, 20) });
 
     let screen = dump();
@@ -322,7 +373,7 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
     // still screen for minutes waiting for a card that never comes.
     const repliedYet = !sentAt || replyTexts(dump().nodes).some((t) => !afterSend.includes(t) && t !== cfg.prompt);
     if (cfg.then?.length && !repliedYet) logAction('check', 'no reply after the prompt', 'skip then-steps');
-    else for (const step of cfg.then ?? []) await runStep(page, step, ctx);
+    else for (const step of cfg.then ?? []) await runStep(page, step, ctx, config.id);
 
     const finalNodes = dump().nodes;
     const finalTexts = texts(finalNodes);
