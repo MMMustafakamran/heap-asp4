@@ -464,25 +464,48 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
       else ctx.warn(`No "${cfg.tap}" button on screen`);
     }
 
-    // Settle: visible text stops changing for settleMs, or the timeout. The cursor idles meanwhile.
-    let last = JSON.stringify(texts(dump().nodes)), stableSince = Date.now();
-    let changed = false, waitingMarked = false;
+    // HARNESS (recorder): poll the screen with short gaps (one uiautomator dump is ~1-2 s on CI) so a reply is seen
+    // within ~2-3 s of showing up. Run 47374899806 (2026-12-04): the reply was on screen at ~121 s but the old 3 s
+    // poll took the settle baseline after it landed, so `waiting` fired at 125 s over the visible reply and `result`
+    // only after the 12 s settle (140 s). Now VOICE §4's `result` is marked as soon as a fresh reply (replyTexts: no
+    // composer/placeholder, no dev overlay, not the prompt, not in the pre-send baseline) is first seen; `waiting`
+    // only while no reply has been seen; the settle (streaming end), banner dismissal and reveal come after the mark.
+    const freshReply = (nodes: UiNode[]): boolean =>
+      !!sentAt && replyTexts(nodes).some((t) => !afterSend.includes(t) && t !== cfg.prompt);
+    let nodesNow = dump().nodes;
+    let last = JSON.stringify(texts(nodesNow)), stableSince = Date.now();
+    let waitingMarked = false, resultMarked = false, replySeenAt = 0;
+    const onReply = async (): Promise<void> => {
+      if (replySeenAt) return;
+      replySeenAt = Date.now();
+      logAction('check', 'reply first seen on screen', 'ok', { afterSendMs: sentMarkAt ? replySeenAt - sentMarkAt : null });
+      if (sentMarkAt) { await voiceGate('result'); mark('result'); resultMarked = true; }
+    };
+    if (freshReply(nodesNow)) await onReply();
     while (Date.now() - t0 < timeoutMs) {
-      await sleep(3000);
-      const now = JSON.stringify(texts(dump().nodes));
-      if (now !== last) { last = now; stableSince = Date.now(); changed = true; }
-      else if (Date.now() - stableSince >= settleMs) break;
-      // VOICE §4: one `waiting` mark ~8 s after the send while the screen still looks as it did then.
-      if (sentMarkAt && !changed && !waitingMarked && Date.now() - sentMarkAt >= 8000) {
+      // VOICE §4: one `waiting` mark ~8 s after the send, only while no reply has been seen. The gate can wait for
+      // the `sent` line; the screen is checked again after it so `waiting` never plays over a visible reply.
+      if (sentMarkAt && !replySeenAt && !waitingMarked && Date.now() - sentMarkAt >= 8000) {
         waitingMarked = true;
-        await voiceGate('waiting'); mark('waiting');
+        await voiceGate('waiting');
+        nodesNow = dump().nodes;
+        if (freshReply(nodesNow)) await onReply();
+        else mark('waiting');
+      } else {
+        await sleep(replySeenAt ? 1500 : 400);
+        nodesNow = dump().nodes;
+        if (freshReply(nodesNow)) await onReply();
       }
+      const now = JSON.stringify(texts(nodesNow));
+      if (now !== last) { last = now; stableSince = Date.now(); }
+      // Settle: visible text stops changing for settleMs (after a reply: until streaming ends), or the timeout.
+      else if (Date.now() - stableSince >= settleMs) break;
     }
-    // VOICE §4: the reply is judged here (the screen settled or the timeout ran out): the `result` line.
     // HARNESS (recorder): the Fast Refresh banner can come back while the reply streams; dismiss it and make sure
-    // the reply is fully on screen before it is judged (dismissFastRefreshBanner, revealReply).
-    if (sentAt) { await dismissFastRefreshBanner(page, 'before the result'); await revealReply(afterSend, cfg.prompt); }
-    if (sentMarkAt) { await voiceGate('result'); mark('result'); }
+    // the reply is fully on screen (dismissFastRefreshBanner, revealReply).
+    if (sentAt) { await dismissFastRefreshBanner(page, 'after the reply'); await revealReply(afterSend, cfg.prompt); }
+    // VOICE §4: no reply seen before the screen settled or the timeout ran out: the `result` line is judged here.
+    if (sentMarkAt && !resultMarked) { await voiceGate('result'); mark('result'); }
 
     // Optional follow-up steps (tools/probe-prompts.json `then`), each tap a glide-click on the mirror.
     // HARNESS (recorder): skipped when nothing new came after the prompt, so a failed take doesn't sit on a
