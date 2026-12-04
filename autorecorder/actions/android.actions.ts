@@ -79,6 +79,40 @@ function bottomNodes(nodes: UiNode[]): string[] {
     .map((n) => `${n.cls.split('.').pop()}[${n.bounds.join(',')}]${n.text || n.desc ? ` "${(n.text || n.desc).slice(0, 40)}"` : ''}`).slice(0, 30);
 }
 
+/**
+ * HARNESS (recorder): where to tap a button so the dev LogBox toast's container doesn't take the tap. Run 47359588563
+ * (2026-12-04, Multimodal): the debug app lost Metro while the system picker was open ("Cannot connect to Metro"), so a
+ * yellow LogBox warning toast came back with the app. Its container (RN 0.88 `LogBoxNotificationContainer`, a
+ * `SafeAreaView` styled `pointerEvents: 'box-none'`) is a native `ReactSafeAreaView` on Android, a plain ViewGroup that
+ * isn't a `ReactPointerEventsView`, so `TouchTargetHelper` treats it as `auto` and it becomes the JS touch target over
+ * its whole box (y 519-620 on CI's 320x640 screen). The doc's Send `Pressable` sat inside that box: every tap was
+ * swallowed (the EditText still focused, it gets native touch dispatch). The toast is left on screen as it is; the tap
+ * goes to a strip of the button the container doesn't cover. Returns null when nothing overlaps (tap the center).
+ */
+const LOGBOX_TOAST = /^(!, )?Open debugger to view (warnings|errors)\.?$/i;
+export function tapPointClearOfLogBox(nodes: UiNode[], btn: UiNode): { at: [number, number]; box: UiNode['bounds'] } | null {
+  const toast = nodes.find((n) => LOGBOX_TOAST.test((n.desc || n.text).trim()));
+  if (!toast) return null;
+  const w = deviceSize(nodes).w;
+  const [tx1, ty1, tx2, ty2] = toast.bounds;
+  // The container: the largest box around the toast that is not a full-width app view.
+  const boxes = nodes.map((n) => n.bounds).filter(([x1, y1, x2, y2]) =>
+    x1 <= tx1 && y1 <= ty1 && x2 >= tx2 && y2 >= ty2 && !(x1 <= 0 && x2 >= w));
+  const box = boxes.sort((a, b) => (b[2] - b[0]) * (b[3] - b[1]) - (a[2] - a[0]) * (a[3] - a[1]))[0] ?? toast.bounds;
+  const [bx1, by1, bx2, by2] = btn.bounds;
+  const [cx, cy] = center(btn);
+  const inside = (x: number, y: number) => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
+  if (!inside(cx, cy)) return null;
+  const mid = (a: number, b: number) => Math.round((a + b) / 2);
+  // Strips of the button outside the box, 1 px in from both edges: below, right, above, left.
+  const strips: [number, number][] = [];
+  if (by2 - 1 > box[3] + 1) strips.push([cx, mid(box[3] + 1, by2 - 1)]);
+  if (bx2 - 1 > box[2] + 1) strips.push([mid(box[2] + 1, bx2 - 1), cy]);
+  if (by1 + 1 < box[1] - 1) strips.push([cx, mid(by1 + 1, box[1] - 1)]);
+  if (bx1 + 1 < box[0] - 1) strips.push([mid(bx1 + 1, box[0] - 1), cy]);
+  return strips.length ? { at: strips[0], box } : null;
+}
+
 /** First node whose text/desc equals the label, else the first one containing it (case-insensitive). */
 function findText(nodes: UiNode[], label: string): UiNode | undefined {
   const l = label.trim().toLowerCase();
@@ -174,8 +208,8 @@ async function toViewport(page: Page, x: number, y: number, devW: number, devH: 
 }
 
 /** Glide to a node on the mirrored screen, click (visual only), tap it on the device. */
-async function tapNode(page: Page, node: UiNode, what: string, devW: number, devH: number): Promise<void> {
-  const [x, y] = center(node);
+async function tapNode(page: Page, node: UiNode, what: string, devW: number, devH: number, at?: [number, number]): Promise<void> {
+  const [x, y] = at ?? center(node);
   mark('click', what);
   const pt = await toViewport(page, x, y, devW, devH);
   if (pt) { await humanGlide(page, pt.x, pt.y, 22); await humanClick(page); }
@@ -325,7 +359,9 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
         // Baseline = screen before sending: a fast reply can land within the 2 s below. Composer and dev
         // overlay texts are left out (replyTexts), so the cleared composer's placeholder never reads as a reply.
         afterSend = replyTexts(screen.nodes);
-        if (btn) await tapNode(page, btn, `send (${label})`, w, h);
+        const clear = btn ? tapPointClearOfLogBox(screen.nodes, btn) : null;
+        if (btn && clear) logAction('check', 'LogBox toast container over the send button', 'tap outside it', { box: clear.box, button: btn.bounds, at: clear.at });
+        if (btn) await tapNode(page, btn, `send (${label})`, w, h, clear?.at);
         else { sh('input keyevent 66'); logAction('key', 'enter (no send button)'); }
         sentAt = Date.now();
         await voiceGate('sent'); mark('sent'); sentMarkAt = Date.now();
@@ -339,7 +375,8 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
           logAction('check', 'prompt left in composer after send', still ? 'yes' : 'no', { texts: texts(now).slice(0, 12) });
           for (let k = 0; k < 3 && still && b2; k++) {
             if (k) { await sleep(3000); if (!dump().nodes.some((n) => n.cls.endsWith('EditText') && n.text === cfg.prompt)) break; }
-            const x = Math.round((b2.bounds[0] + b2.bounds[2]) / 2), y = b2.bounds[1] + Math.max(2, Math.round((b2.bounds[3] - b2.bounds[1]) / 4));
+            const c2 = tapPointClearOfLogBox(now, b2); // HARNESS: stay off the LogBox container (see tapPointClearOfLogBox)
+            const [x, y] = c2?.at ?? [Math.round((b2.bounds[0] + b2.bounds[2]) / 2), b2.bounds[1] + Math.max(2, Math.round((b2.bounds[3] - b2.bounds[1]) / 4))];
             mark('click', `send again (${label})`); tapXY(x, y); logAction('tap', `send again (${label})`, 'ok', { x, y });
             await sleep(2000);
           }
