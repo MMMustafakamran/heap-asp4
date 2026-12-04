@@ -247,8 +247,9 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-05-MultimodalAttachments",
-     "loom": null,
-     "narration": "narration/scripts/AGENTSPEC-rn-05-MultimodalAttachments.json"
+     "loom": "https://www.loom.com/share/de1ff5d51473498282b6569d7fdfab2f",
+     "narration": "narration/scripts/AGENTSPEC-rn-05-MultimodalAttachments.json",
+     "filmed": "2026-12-04"
     }
    ],
    "finding": {
