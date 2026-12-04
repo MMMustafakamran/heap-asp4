@@ -46,6 +46,18 @@ type PromptCfg = { prompt?: string; tap?: string; settle?: number; timeout?: num
   /** steps before typing (e.g. open a modal) */ before?: ThenStep[]; /** which text field is the chat composer */ input?: 'first' | 'last';
   /** HARNESS: hide the soft keyboard before tapping Send (the doc's composer sits under the keyboard; a person closes it first) */ hideKeyboardBeforeSend?: boolean };
 
+/**
+ * HARNESS (recorder): screen texts that can count as the agent's reply. Run 47351624680 (2026-12-04): the
+ * `reply` checkpoint passed on "Type a message..." alone. The baseline is taken while the prompt sits in the
+ * composer, so once Send clears it uiautomator reports the empty EditText's placeholder as its text, which
+ * looked new. A text field's own text (placeholder, hint or what was typed) is never a reply, and neither are
+ * the dev build's overlays (LogBox warning toast and its count badge, the Fast Refresh banner).
+ */
+const DEV_OVERLAY = /^(!|\d{1,3}|!, Open debugger to view warnings\.?|Open debugger to view warnings\.?|Dismiss|Fast Refresh disconnected.*)$/i;
+export function replyTexts(nodes: UiNode[]): string[] {
+  return texts(nodes.filter((n) => !n.cls.endsWith('EditText'))).filter((t) => !DEV_OVERLAY.test(t.trim()));
+}
+
 /** First node whose text/desc equals the label, else the first one containing it (case-insensitive). */
 function findText(nodes: UiNode[], label: string): UiNode | undefined {
   const l = label.trim().toLowerCase();
@@ -259,8 +271,9 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
         screen = dump();
         const label = cfg.tap!;
         const btn = byLabel(screen.nodes, label) ?? byLabel(screen.nodes, label === 'Send' ? '↑' : 'Send');
-        // Baseline = screen before sending: a fast reply can land within the 2 s below.
-        afterSend = texts(screen.nodes);
+        // Baseline = screen before sending: a fast reply can land within the 2 s below. Composer and dev
+        // overlay texts are left out (replyTexts), so the cleared composer's placeholder never reads as a reply.
+        afterSend = replyTexts(screen.nodes);
         if (btn) await tapNode(page, btn, `send (${label})`, w, h);
         else { sh('input keyevent 66'); logAction('key', 'enter (no send button)'); }
         sentAt = Date.now();
@@ -305,9 +318,14 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
     if (sentMarkAt) { await voiceGate('result'); mark('result'); }
 
     // Optional follow-up steps (tools/probe-prompts.json `then`), each tap a glide-click on the mirror.
-    for (const step of cfg.then ?? []) await runStep(page, step, ctx);
+    // HARNESS (recorder): skipped when nothing new came after the prompt, so a failed take doesn't sit on a
+    // still screen for minutes waiting for a card that never comes.
+    const repliedYet = !sentAt || replyTexts(dump().nodes).some((t) => !afterSend.includes(t) && t !== cfg.prompt);
+    if (cfg.then?.length && !repliedYet) logAction('check', 'no reply after the prompt', 'skip then-steps');
+    else for (const step of cfg.then ?? []) await runStep(page, step, ctx);
 
-    const finalTexts = texts(dump().nodes);
+    const finalNodes = dump().nodes;
+    const finalTexts = texts(finalNodes);
     const alive = appAlive();
     const red = finalTexts.filter(isRedbox);
     const log = (() => { try { return logcat(); } catch { return ''; } })();
@@ -322,9 +340,16 @@ export async function runAndroidChat(page: Page, config: PageRecordConfig, root:
     if (!alive) ctx.fail('The app process died during the take (see ci-logs/android-logcat.log)');
     if (red.length) { mark('error', red[0]); ctx.fail(`Red box on screen: ${red.slice(0, 3).join(' | ')}`); }
     if (sentAt) {
-      const fresh = finalTexts.filter((t) => !afterSend.includes(t) && t !== cfg.prompt);
+      const fresh = replyTexts(finalNodes).filter((t) => !afterSend.includes(t) && t !== cfg.prompt);
       void checkpoint('reply', 'new text on screen after the prompt', () => fresh.join(' | ').slice(0, 300) || null);
-      if (!fresh.length && !red.length) ctx.fail('The agent never replied (screen unchanged after sending the prompt)');
+      // HARNESS (recorder): the prompt still in the composer means the Send tap never went through (no request
+      // left the app), which is a different verdict from "the agent never replied"; check the take before filing it.
+      const stuck = !!cfg.prompt && finalNodes.some((n) => n.cls.endsWith('EditText') && n.text === cfg.prompt);
+      if (!fresh.length && !red.length) {
+        ctx.fail(stuck
+          ? 'The Send tap never went through (the prompt is still in the composer, no request was sent)'
+          : 'The agent never replied (screen unchanged after sending the prompt)');
+      }
     }
     // The demo stays up until the `result` line (and its `+` lines) ended, then the take goes on.
     await sleep(Math.max(1500, voiceHoldMs('result')));
