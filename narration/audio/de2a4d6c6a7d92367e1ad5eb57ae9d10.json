@@ -1,0 +1,9 @@
+{
+ "text": "Basically the card should come up so I can pick a slot, but every tool call gets rejected by OpenAI with that model config, and here the whole thing is a tool call, so it fails every time.",
+ "model": "s2.1-pro-free",
+ "refSha256": "2c9d0ecf4608feacc07c88e869cd4dec601481306a939b7be92fc1bff521a727",
+ "duration": 13.421,
+ "file": "de2a4d6c6a7d92367e1ad5eb57ae9d10.mp3",
+ "clip": "AGENTSPEC-rn-15-HitlOverview",
+ "at": "notepad"
+}

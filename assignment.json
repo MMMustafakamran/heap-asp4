@@ -131,8 +131,8 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-01-Quickstart",
-     "loom": "https://www.loom.com/share/203fbffff72b4d429b7d3095fa02bdf7",
-     "filmed": "2026-12-02"
+     "loom": "https://www.loom.com/share/1a5017493bf043078a5ab3d3c74b6291",
+     "filmed": "2026-12-04"
     }
    ]
   },
@@ -159,8 +159,8 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-02-PrebuiltComponents",
-     "loom": "https://www.loom.com/share/1fccb4bb45c44034a58d2785400d6624",
-     "filmed": "2026-12-02"
+     "loom": "https://www.loom.com/share/cfb9480ff1b14c0db594f319f55e39c4",
+     "filmed": "2026-12-04"
     }
    ]
   },
@@ -187,8 +187,8 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-03-MarkdownRendering",
-     "loom": "https://www.loom.com/share/ee67e3444bab4ab7a2e014d47c6a0e82",
-     "filmed": "2026-12-02"
+     "loom": "https://www.loom.com/share/55a5f8cbcec54ad2b9cd49fc425ee3cf",
+     "filmed": "2026-12-04"
     }
    ]
   },
@@ -215,8 +215,8 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-04-HeadlessUi",
-     "loom": "https://www.loom.com/share/4d0c9b8a2c914adab61df63d888d6eeb",
-     "filmed": "2026-12-02"
+     "loom": "https://www.loom.com/share/07ea58c6a55740b78901c2087c36e90f",
+     "filmed": "2026-12-04"
     }
    ]
   },
@@ -293,9 +293,9 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-06-FrontendTools",
-     "loom": "https://www.loom.com/share/9cdb537bee1a4966bd85f6c8ebfbd9ad",
+     "loom": "https://www.loom.com/share/7182526116494ee7af3561220ebd1ee6",
      "narration": "narration/scripts/AGENTSPEC-rn-06-FrontendTools.json",
-     "filmed": "2026-12-02"
+     "filmed": "2026-12-04"
     }
    ],
    "finding": {
@@ -363,9 +363,9 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-08-ComponentsAsTools",
-     "loom": "https://www.loom.com/share/39fb5227112544a2bdee0964ad743f5d",
+     "loom": "https://www.loom.com/share/78be9b94de494d00b5377e963c0c7577",
      "narration": "narration/scripts/AGENTSPEC-rn-08-ComponentsAsTools.json",
-     "filmed": "2026-12-02"
+     "filmed": "2026-12-04"
     }
    ],
    "finding": {
@@ -391,8 +391,10 @@
    "child": true,
    "docPath": "generative-ui/tool-rendering",
    "reachable": "sidebar",
-   "status": "✅",
-   "findings": [],
+   "status": "❌",
+   "findings": [
+    10
+   ],
    "block": null,
    "review": {
     "verdict": null,
@@ -401,14 +403,33 @@
    },
    "added": "2026-12-01",
    "probed": false,
-   "notes": [],
+   "notes": [
+    "Issue: the doc's gpt-6-luna config now gets a 400 on every tool call; the agent never replies."
+   ],
    "links": [
     {
      "text": null,
      "clip": "AGENTSPEC-rn-09-ToolCallRendering",
-     "loom": null
+     "loom": null,
+     "narration": "narration/scripts/AGENTSPEC-rn-09-ToolCallRendering.json"
     }
-   ]
+   ],
+   "finding": {
+    "level": 1,
+    "evidence": [
+     {
+      "text": "model_id=\"gpt-6-luna\",",
+      "caption": "The doc's LLM config: gpt-6-luna on /v1/chat/completions rejects function tools (FINDINGS.md #10)"
+     }
+    ],
+    "note": [
+     "page says ask for the weather and the agent calls get_weather, card shows the result",
+     "asked whats the weather in san francisco,nothing comes back, no card no reply",
+     "server log has a 400 from openai on every call,function tools with reasoning_effort not supported for gpt-6-luna in chat completions",
+     "the doc config is just OpenAiCompatibleConfig with model_id and url,theres no way to set reasoning effort there",
+     "so the agent cant run any tool as written"
+    ]
+   }
   },
   {
    "id": "state-rendering",
@@ -483,9 +504,9 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-12-RenderAgentStateInYourApp",
-     "loom": "https://www.loom.com/share/d66af175eb7142959640096513dc7d85",
+     "loom": "https://www.loom.com/share/250453b1ac0045aaa0f21a641621593b",
      "narration": "narration/scripts/AGENTSPEC-rn-12-RenderAgentStateInYourApp.json",
-     "filmed": "2026-12-02"
+     "filmed": "2026-12-04"
     }
    ],
    "finding": {
@@ -552,9 +573,9 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-14-AgentReadOnlyContext",
-     "loom": "https://www.loom.com/share/78d2d49e1c6845a8bd1efc4dc4caefe5",
+     "loom": "https://www.loom.com/share/164b70cece5a44a0bd4da50d18db45ff",
      "narration": "narration/scripts/AGENTSPEC-rn-14-AgentReadOnlyContext.json",
-     "filmed": "2026-12-02"
+     "filmed": "2026-12-04"
     }
    ],
    "finding": {
@@ -580,9 +601,10 @@
    "child": false,
    "docPath": "human-in-the-loop",
    "reachable": "sidebar",
-   "status": "✅",
+   "status": "❌",
    "findings": [
-    6
+    6,
+    11
    ],
    "block": null,
    "review": {
@@ -593,15 +615,32 @@
    "added": "2026-12-01",
    "probed": false,
    "notes": [
-    "Note: the first code snippet is React web code (div / button, react-core/v2)."
+    "Issue: the agent (gpt-6-luna config) gets a 400 on every tool call; the meeting card never shows."
    ],
    "links": [
     {
      "text": null,
      "clip": "AGENTSPEC-rn-15-HitlOverview",
-     "loom": null
+     "loom": null,
+     "narration": "narration/scripts/AGENTSPEC-rn-15-HitlOverview.json"
     }
-   ]
+   ],
+   "finding": {
+    "level": 1,
+    "evidence": [
+     {
+      "text": "Add offer_options_tool to the tools list of your Agent.",
+      "caption": "The page shows no Agent; the one it relies on is the Tool Call Rendering page's gpt-6-luna agent (FINDINGS.md #11)"
+     }
+    ],
+    "note": [
+     "page says add the clienttool to your agent and the card shows up in chat so u can pick a slot",
+     "it shows no agent itself so i used the agent from the tool call rendering page,same gpt-6-luna config",
+     "asked to book a meeting with alex,no card no reply",
+     "server log has a 400 from openai,function tools with reasoning_effort not supported for gpt-6-luna in chat completions",
+     "any hitl tool is a tool call so it fails every time,and that config has no reasoning effort setting"
+    ]
+   }
   },
   {
    "id": "use-interrupt",
@@ -630,9 +669,9 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-16-PausingTheAgentForInput",
-     "loom": "https://www.loom.com/share/10cb1ba40fc4479c8d86cb8a6a48ff96",
+     "loom": "https://www.loom.com/share/e012fa5fb7a6456298fe028b8a12ab07",
      "narration": "narration/scripts/AGENTSPEC-rn-16-PausingTheAgentForInput.json",
-     "filmed": "2026-12-02"
+     "filmed": "2026-12-04"
     }
    ],
    "finding": {
@@ -700,9 +739,9 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-18-GovernedActionApprovalUi",
-     "loom": "https://www.loom.com/share/85ca05afefaa489282ccd4ce40efd72d",
+     "loom": "https://www.loom.com/share/2e7741997388425b9d7c5fae198ebd28",
      "narration": "narration/scripts/AGENTSPEC-rn-18-GovernedActionApprovalUi.json",
-     "filmed": "2026-12-02"
+     "filmed": "2026-12-04"
     }
    ],
    "finding": {
@@ -768,8 +807,8 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-20-AgentSpecLangGraph",
-     "loom": "https://www.loom.com/share/bd17f3f6644348ae8e975efb0d97808b",
-     "filmed": "2026-12-02"
+     "loom": "https://www.loom.com/share/eaaeebc687344a09894efab28fc47918",
+     "filmed": "2026-12-04"
     }
    ]
   },
@@ -798,8 +837,8 @@
     {
      "text": null,
      "clip": "AGENTSPEC-rn-21-AgentSpecWayFlow",
-     "loom": "https://www.loom.com/share/3884a669824e4b53945411efeadaa95e",
-     "filmed": "2026-12-02"
+     "loom": "https://www.loom.com/share/af889450205d4a6da3810f5d2dfe78c6",
+     "filmed": "2026-12-04"
     }
    ]
   },

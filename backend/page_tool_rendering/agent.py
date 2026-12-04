@@ -1,5 +1,5 @@
 # Doc: Tool Call Rendering, "Give your Agent Spec agent a tool to call", agent.py (verbatim).
-# CHANGED: model_id is the harness model; the `if __name__` block is the doc's, but backend/main.py
+# model_id "gpt-6-luna" is the doc's own (not a harness change). The `if __name__` block is the doc's; backend/main.py
 # mounts this `app` at /tool-rendering on :8333 (the doc's port 8000 is never used).
 # Create the agent
 from pyagentspec.agent import Agent

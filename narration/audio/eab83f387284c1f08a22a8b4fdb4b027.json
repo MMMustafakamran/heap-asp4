@@ -1,0 +1,9 @@
+{
+ "text": "So the agent's model config is just this, a model name and the OpenAI URL, umm, nothing else you can set.",
+ "model": "s2.1-pro-free",
+ "refSha256": "2c9d0ecf4608feacc07c88e869cd4dec601481306a939b7be92fc1bff521a727",
+ "duration": 8.87,
+ "file": "eab83f387284c1f08a22a8b4fdb4b027.mp3",
+ "clip": "AGENTSPEC-rn-09-ToolCallRendering",
+ "at": "evidence"
+}

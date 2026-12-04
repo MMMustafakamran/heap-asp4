@@ -1,0 +1,9 @@
+{
+ "text": "And, uh, nothing. No weather card and no reply at all, the chat just sits there.",
+ "model": "s2.1-pro-free",
+ "refSha256": "2c9d0ecf4608feacc07c88e869cd4dec601481306a939b7be92fc1bff521a727",
+ "duration": 6.641,
+ "file": "fb3b19fcbf89d5626967b02dc22a8bf3.mp3",
+ "clip": "AGENTSPEC-rn-09-ToolCallRendering",
+ "at": "result"
+}

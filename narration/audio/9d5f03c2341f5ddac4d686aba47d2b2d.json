@@ -1,0 +1,9 @@
+{
+ "text": "Yeah, no meeting card shows up, and the agent never answers.",
+ "model": "s2.1-pro-free",
+ "refSha256": "2c9d0ecf4608feacc07c88e869cd4dec601481306a939b7be92fc1bff521a727",
+ "duration": 4.69,
+ "file": "9d5f03c2341f5ddac4d686aba47d2b2d.mp3",
+ "clip": "AGENTSPEC-rn-15-HitlOverview",
+ "at": "result"
+}

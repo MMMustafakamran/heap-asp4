@@ -25,6 +25,15 @@ Stack: @copilotkit/react-native 1.89.0, @copilotkit/runtime 1.89.0, react-native
 - **Doc:** "The agent can then call it like any other tool, and your app runs it on the device." / "When the agent calls the tool, CopilotKit renders your component in the chat ..."
 - **Result (expected):** the agent replies in text; `filter_tasks` / `render_bar_chart` are never called. The HITL Overview page says an Agent Spec frontend tool must be declared as a `ClientTool` in the Agent Spec config; these pages give no Agent Spec agent or `ClientTool` for their tools.
 
+### [Tool Call Rendering](https://docs.copilotkit.ai/react-native/agent-spec/generative-ui/tool-rendering)
+
+**Dev blockers**
+
+**#10 The doc's agent (`gpt-6-luna` over `/v1/chat/completions`) gets a 400 on every tool call; the agent never replies.**
+- **Doc:** `llm = OpenAiCompatibleConfig(name="my_llm", model_id="gpt-6-luna", url="https://api.openai.com/v1")` with `tools=[weather_tool]` (agent.py, "Give your Agent Spec agent a tool to call"); "ask the agent for the weather in San Francisco. Your card renders with the temperature from result."
+- **Error:** backend log (:8333), every run: "LangGraph agent crashed with error: BadRequestError(...)" / `openai.BadRequestError: Error code: 400 - {'error': {'message': "Function tools with reasoning_effort are not supported for gpt-6-luna in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.", 'type': 'invalid_request_error', 'param': 'reasoning_effort', 'code': None}}`. The app gets `RUN_ERROR`; no card, no reply.
+- pyagentspec's LangGraph adapter builds `ChatOpenAI` from the config with no reasoning setting, and `OpenAiCompatibleConfig` gives the reader no field to set `reasoning_effort` or use the Responses API. Confirmed in CI runs 47338802464 and 47351624680 (2026-12-04).
+
 ### [State Rendering](https://docs.copilotkit.ai/react-native/agent-spec/generative-ui/state-rendering) · [Shared State](https://docs.copilotkit.ai/react-native/agent-spec/shared-state) · [Render agent state in your app](https://docs.copilotkit.ai/react-native/agent-spec/shared-state/rendering-in-app) · [State Streaming](https://docs.copilotkit.ai/react-native/agent-spec/shared-state/streaming)
 
 **Dev blockers**
@@ -42,6 +51,12 @@ Stack: @copilotkit/react-native 1.89.0, @copilotkit/runtime 1.89.0, react-native
 - **Result (expected):** asked "What is my name?", the agent does not know it. The adapter forwards no `RunAgentInput.context` to the Agent Spec runtimes.
 
 ### [HITL Overview](https://docs.copilotkit.ai/react-native/agent-spec/human-in-the-loop)
+
+**Dev blockers**
+
+**#11 The HITL tool call fails with the same 400 as #10; the meeting card never shows.**
+- **Doc:** "Add offer_options_tool to the tools list of your Agent. The agent declares the tool, and the browser runs it." The page shows no `Agent`; the one a reader has is the Tool Call Rendering page's (`OpenAiCompatibleConfig(... model_id="gpt-6-luna", url="https://api.openai.com/v1")`), used here with the page's `ClientTool`s (harness `backend/page_hitl/agent.py`, `ADDED:`).
+- **Error:** backend log (:8333), on "Book a meeting with Alex about the launch.": `openai.BadRequestError: Error code: 400 - {'error': {'message': "Function tools with reasoning_effort are not supported for gpt-6-luna in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.", 'type': 'invalid_request_error', 'param': 'reasoning_effort', 'code': None}}`. A HITL step in Agent Spec is always a tool call (the page's callout), so it fails on every run. Confirmed in CI runs 47338802464 and 47351624680 (2026-12-04).
 
 **Minor notes**
 - #6 The Agent Spec step's frontend snippet (`page.tsx`) is React web code: `@copilotkit/react-core/v2`, `<div>`, `<button onClick>`. It cannot run in a React Native app; the page's Pattern 1 (`src/MeetingApproval.tsx`) is the React Native version. The page also never shows the `Agent` the `ClientTool` is added to.

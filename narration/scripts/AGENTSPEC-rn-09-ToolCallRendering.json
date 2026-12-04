@@ -1,0 +1,42 @@
+{
+ "clip": "AGENTSPEC-rn-09-ToolCallRendering",
+ "page": "tool-rendering",
+ "segments": [
+  {
+   "at": "doc",
+   "text": "Alright, this is the tool call rendering page, Agent Spec on React Native, and I've got a problem to report here."
+  },
+  {
+   "at": "evidence",
+   "text": "So the agent's model config is just this, a model name and the OpenAI URL, umm, nothing else you can set."
+  },
+  {
+   "at": "ide",
+   "text": "Here's my project, the agent and the weather card are copied straight from the page."
+  },
+  {
+   "at": "demo",
+   "text": "Ok, let's run it."
+  },
+  {
+   "at": "action#2",
+   "text": "I'm asking for the weather in San Francisco."
+  },
+  {
+   "at": "sent",
+   "text": "Hm, ok, waiting on it."
+  },
+  {
+   "at": "result",
+   "text": "And, uh, nothing. No weather card and no reply at all, the chat just sits there."
+  },
+  {
+   "at": "notepad",
+   "text": "So the card should show the weather, but OpenAI rejects every request that has a tool with this model, and the server just logs an error. The config on the page gives you no way around it."
+  },
+  {
+   "at": "+",
+   "text": "Anyway, that's what's happening on this one, could you take a look?"
+  }
+ ]
+}
