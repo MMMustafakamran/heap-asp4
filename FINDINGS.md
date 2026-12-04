@@ -58,8 +58,8 @@ Stack: @copilotkit/react-native 1.89.0, @copilotkit/runtime 1.89.0, react-native
 
 **Dev blockers**
 
-**#8 Only LangGraph Python backend code for the approval.**
-- **Doc:** "In a LangGraph Python agent, the tool calls interrupt() with the action and checks the resume value:" followed by a `langchain_core.tools` agent. No Agent Spec agent and no `ClientTool` for `approve_governed_action`.
+**#8 Only LangChain Python backend code for the approval.**
+- **Doc:** "In a LangChain Python agent, the tool calls interrupt() with the action and checks the resume value:" (said "LangGraph" until the 2026-12-04 doc rename) followed by a `langchain_core.tools` agent. No Agent Spec agent and no `ClientTool` for `approve_governed_action`.
 - **Result (expected):** no approval card shows on Agent Spec.
 
 ### [Agent Spec LangGraph Integration with AG-UI](https://docs.copilotkit.ai/react-native/agent-spec/langgraph) · [Agent Spec WayFlow Integration with AG-UI](https://docs.copilotkit.ai/react-native/agent-spec/wayflow)

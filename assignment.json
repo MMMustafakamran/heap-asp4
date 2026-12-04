@@ -694,7 +694,7 @@
    "added": "2026-12-01",
    "probed": false,
    "notes": [
-    "Issue: backend code is LangGraph Python (langchain) only; no Agent Spec agent for the approval."
+    "Issue: backend code is LangChain Python only; no Agent Spec agent for the approval."
    ],
    "links": [
     {
@@ -709,12 +709,12 @@
     "level": 2,
     "evidence": [
      {
-      "text": "In a LangGraph Python agent, the tool calls interrupt() with the action and checks the resume value:",
-      "caption": "Only LangGraph backend code (FINDINGS.md #8)"
+      "text": "In a LangChain Python agent, the tool calls interrupt() with the action and checks the resume value:",
+      "caption": "Only LangChain backend code (FINDINGS.md #8)"
      }
     ],
     "note": [
-     "page gives a langgraph python agent for the approval",
+     "page gives a langchain python agent for the approval",
      "asked to send an email",
      "no approval card shows on agent spec"
     ]
